@@ -1,0 +1,15 @@
+pipeline {
+    agent any
+    stages {
+        stage('Install Dependencies') {
+            steps {
+                sh 'pip install -r /python-tests/requirements.txt'
+            }
+        }
+        stage('Run Pytest') {
+            steps {
+                sh 'pytest -v /python-tests'
+            }
+        }
+    }
+}

@@ -1,0 +1,17 @@
+pipeline {
+    agent any
+    stages {
+        stage('Install Cypress') {
+            steps {
+                sh 'npm install cypress'
+            }
+        }
+        stage('Run Cypress Tests') {
+            steps {
+                dir('/cypress-tests') {
+                    sh 'npx cypress run --headless'
+                }
+            }
+        }
+    }
+}
