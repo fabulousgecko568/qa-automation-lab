@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  jenkins:
+    image: jenkins/jenkins:lts
+    container_name: jenkins
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - ./jenkins_home:/var/jenkins_home:z
+      - ./python-tests:/python-tests:z
+      - ./cypress-tests:/cypress-tests:z
+    networks:
+      - qa-net
+
+  selenium-hub:
+    image: selenium/hub:4.19.0
+    container_name: selenium-hub
+    ports:
+      - "4444:4444"
+    networks:
+      - qa-net
+
+  chrome:
+    image: selenium/node-chrome:4.19.0
+    shm_size: 2gb
+    depends_on:
+      - selenium-hub
+    environment:
+      - SE_EVENT_BUS_HOST=selenium-hub
+      - SE_EVENT_BUS_PUBLISH_PORT=4442
+      - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
+    networks:
+      - qa-net
+
+  firefox:
+    image: selenium/node-firefox:4.19.0
+    shm_size: 2gb
+    depends_on:
+      - selenium-hub
+    environment:
+      - SE_EVENT_BUS_HOST=selenium-hub
+      - SE_EVENT_BUS_PUBLISH_PORT=4442
+      - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
+    networks:
+      - qa-net
+
+  juice-shop:
+    image: bkimminich/juice-shop
+    container_name: juice-shop
+    ports:
+      - "3000:3000"
+    networks:
+      - qa-net
+
+networks:
+  qa-net:
+    driver: bridge
